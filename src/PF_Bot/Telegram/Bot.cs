@@ -106,7 +106,6 @@ public partial class Bot
         await con.OpenAsync();
         await con.ExecuteAsync("DELETE FROM WTB_Chats");
         await con.ExecuteAsync("DELETE FROM WTB_Users");
-        await con.ExecuteAsync("DELETE FROM WTB_MBoxState where MBox not in (0, -1, -2)");
         await con.ExecuteAsync("VACUUM");
         await con.CloseAsync();
     }

@@ -16,8 +16,13 @@ public class Damn : FileEditor_AudioVideoPhoto
     {
         _value = Args.TryParseAsInt(out var x) ? Math.Clamp(x, 0, 21) : 21;
 
+        var new_ext
+            = Type is MediaType.Photo ? ".jpg"
+            : Ext == ".webm"          ? ".mp4"
+            : Ext;
+
         var input = await GetFile();
-        var output = input.GetOutputFilePath("DAMN", Type is MediaType.Photo ? ".jpg" : Ext);
+        var output = input.GetOutputFilePath("DAMN", new_ext);
 
         var compressTask = Type switch
         {
@@ -42,7 +47,7 @@ public class Damn : FileEditor_AudioVideoPhoto
     {
         var (_, probe, options) = await input.InitEditing("DAMN", Ext);
 
-        var video = probe.HasVideo && probe.GetVideoStream().IsLikelyImage.Janai();
+        var video = probe.HasVideo && (Ext == ".webm" || probe.GetVideoStream().IsLikelyImage.Janai());
         if (video)
         {
             options

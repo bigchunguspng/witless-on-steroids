@@ -1,4 +1,6 @@
-﻿using PF_Bot.Core;
+﻿using Dapper;
+using Microsoft.Data.Sqlite;
+using PF_Bot.Core;
 using PF_Bot.Routing.Callbacks;
 using PF_Bot.Routing.Messages;
 using Telegram.Bot;
@@ -52,9 +54,12 @@ public partial class Bot
     {
         WTelegram.Helpers.Log = (_, _) => { };
 
-        var db_con  = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={File_DB}");
         var options = new WTelegramBotClientOptions
-            (Config.TelegramToken, Config.TelegramApiId, Config.TelegramApiHash, db_con)
+        (
+            Config.TelegramToken,
+            Config.TelegramApiId,
+            Config.TelegramApiHash, GetDbConnection()
+        )
         {
             RetryThreshold = 300,
             RetryCount = 5,
@@ -64,5 +69,45 @@ public partial class Bot
         {
             Timeout = TimeSpan.FromMinutes(10),
         };
+    }
+
+    private static SqliteConnection GetDbConnection()
+    {
+        return new SqliteConnection($"Data Source={File_DB}");
+    }
+
+    // DB CLEANUP
+
+    public static void StartDBCleanupLoop(TimeSpan interval)
+    {
+        _ = CleanupDB_Loop(interval);
+    }
+
+    private static async Task CleanupDB_Loop(TimeSpan interval)
+    {
+        while (true)
+        {
+            await Task.Delay(interval);
+            try
+            {
+                await CleanupDB();
+                Log("DB CLEANUP DONE!", color: LogColor.Lime);
+            }
+            catch (Exception e)
+            {
+                LogError($"DB CLEANUP FAIL | {e.GetErrorMessage()}");
+            }
+        }
+    }
+
+    public static async Task CleanupDB()
+    {
+        await using var con = GetDbConnection();
+        await con.OpenAsync();
+        await con.ExecuteAsync("DELETE FROM WTB_Chats");
+        await con.ExecuteAsync("DELETE FROM WTB_Users");
+        await con.ExecuteAsync("DELETE FROM WTB_MBoxState where MBox not in (0, -1, -2)");
+        await con.ExecuteAsync("VACUUM");
+        await con.CloseAsync();
     }
 }

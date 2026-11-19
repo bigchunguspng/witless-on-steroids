@@ -56,6 +56,9 @@ public static class App
         if (tg_HandleUpdates)
             Bot.StartListening();
 
+        if (Config.TelegramLocalServer)
+            Bot.StartDBCleanupLoop(TimeSpan.FromHours(2));
+
         PackManager.StartAutoSaveThread(TimeSpan.FromMinutes(2));
 
         Console.CancelKeyPress              += (_, _) => SaveAndExit();
@@ -72,6 +75,10 @@ public static class App
 
         PackManager.Bakas_SaveDirty();
         Bot.SaveLastRun();
+
+        if (Config.TelegramLocalServer)
+            Bot.CleanupDB().Wait();
+
         if (LoggedIntoReddit) Reddit.SaveExcluded();
     }
 

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using PF_Bot.Commands.Admin.Fun.Core;
 using PF_Bot.Features_Aux.Packs;
 using PF_Bot.Features_Main.Text.Core;
 using PF_Bot.Features_Web.Boards.Core;
@@ -74,6 +75,7 @@ public static class App
         BigBrother.Write();
 
         PackManager.Bakas_SaveDirty();
+        ChatActivity.Save();
         Bot.SaveLastRun();
 
         if (Config.TelegramLocalServer)

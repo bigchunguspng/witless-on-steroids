@@ -1,3 +1,4 @@
+using PF_Bot.Commands.Admin.Fun.Core;
 using PF_Bot.Features_Aux.Settings.Core;
 using PF_Bot.Routing.Messages.Auto;
 using PF_Bot.Routing.Messages.Commands;
@@ -28,6 +29,8 @@ public class MessageRouter_Default
     public void Route(Message message)
     {
         Context = new MessageContext(message);
+
+        ChatActivity.Bump(Context.Chat);
 
         var messageIsCommand = Text is { Length: > 1 } && Text.StartsWith('/');
         if (messageIsCommand && HandleCommand())

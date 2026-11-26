@@ -35,6 +35,7 @@ namespace PF_Bot.Core;
     Log/
         Reports/
             2025-09-11-ffmpeg--1001539756197-BRS0peYTP41.txt
+        activity.bin
         err.mkd
         log.txt
 
@@ -108,9 +109,10 @@ public static class Paths
         Dir_Alias_Peg = Dir_Alias.Combine("Peg"),
         Dir_Alias_Im  = Dir_Alias.Combine("Im"),
         // Log/
-        Dir_Reports = Dir_Log.Combine("Reports"),
-        File_Errors = Dir_Log.Combine("err.mkd"),
-        File_Log    = Dir_Log.Combine("log.txt"),
+        Dir_Reports   = Dir_Log.Combine("Reports"),
+        File_Activity = Dir_Log.Combine("activity.bin"),
+        File_Errors   = Dir_Log.Combine("err.mkd"),
+        File_Log      = Dir_Log.Combine("log.txt"),
         // Pics/
         Dir_Manga       = Dir_Pics.Combine("Manga"),
         Dir_RedditMemes = Dir_Pics.Combine("Memes"),

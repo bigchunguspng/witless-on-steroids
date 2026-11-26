@@ -1,3 +1,4 @@
+using PF_Bot.Commands.Admin.Fun.Core;
 using PF_Bot.Core;
 using PF_Bot.Features_Aux.Packs;
 using PF_Bot.Features_Aux.Settings.Core;

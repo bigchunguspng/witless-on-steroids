@@ -79,7 +79,7 @@ public static class App
         Bot.SaveLastRun();
 
         if (Config.TelegramLocalServer)
-            Bot.CleanupDB().Wait();
+            Bot.DB_CleanupAndSave(exit: true).Wait();
 
         if (LoggedIntoReddit) Reddit.SaveExcluded();
     }

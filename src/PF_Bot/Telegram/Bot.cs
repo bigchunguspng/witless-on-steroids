@@ -54,11 +54,13 @@ public partial class Bot
     {
         WTelegram.Helpers.Log = (_, _) => { };
 
+        DB_LoadFromFile();
+
         var options = new WTelegramBotClientOptions
         (
             Config.TelegramToken,
             Config.TelegramApiId,
-            Config.TelegramApiHash, GetDbConnection()
+            Config.TelegramApiHash, GetDbConnection_Memory()
         )
         {
             RetryThreshold = 300,
@@ -71,26 +73,55 @@ public partial class Bot
         };
     }
 
-    private static SqliteConnection GetDbConnection()
+    // DB
+
+    private static SqliteConnection? _con_memory;
+    private static SqliteConnection GetDbConnection_File()
     {
         return new SqliteConnection($"Data Source={File_DB}");
+    }
+    private static SqliteConnection GetDbConnection_Memory()
+    {
+        return _con_memory ??= new SqliteConnection("Data Source=;Mode=Memory;Cache=Shared");
+    }
+
+    private static void DB_LoadFromFile()
+    {
+        if (File_DB.FileExists.Janai()) return;
+
+        using var con_file = GetDbConnection_File();
+        var       con_memo = GetDbConnection_Memory();
+
+        con_file.Open();
+        con_memo.Open();
+        con_file.BackupDatabase(con_memo);
+    }
+
+    private static void DB_SaveToFile()
+    {
+        using var con_file = GetDbConnection_File();
+        var       con_memo = GetDbConnection_Memory();
+
+        con_file.Open();
+        con_memo.Open();
+        con_memo.BackupDatabase(con_file);
     }
 
     // DB CLEANUP
 
     public static void StartDBCleanupLoop(TimeSpan interval)
     {
-        _ = CleanupDB_Loop(interval);
+        _ = DB_CleanupAndSave_Loop(interval);
     }
 
-    private static async Task CleanupDB_Loop(TimeSpan interval)
+    private static async Task DB_CleanupAndSave_Loop(TimeSpan interval)
     {
         while (true)
         {
             await Task.Delay(interval);
             try
             {
-                await CleanupDB();
+                await DB_CleanupAndSave();
                 Log("DB CLEANUP DONE!", color: LogColor.Lime);
             }
             catch (Exception e)
@@ -100,13 +131,16 @@ public partial class Bot
         }
     }
 
-    public static async Task CleanupDB()
+    public static async Task DB_CleanupAndSave(bool exit = false)
     {
-        await using var con = GetDbConnection();
+        var   con = GetDbConnection_Memory();
         await con.OpenAsync();
         await con.ExecuteAsync("DELETE FROM WTB_Chats");
         await con.ExecuteAsync("DELETE FROM WTB_Users");
         await con.ExecuteAsync("VACUUM");
-        await con.CloseAsync();
+
+        DB_SaveToFile();
+
+        if (exit) _con_memory?.Dispose();
     }
 }

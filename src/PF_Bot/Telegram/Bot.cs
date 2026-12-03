@@ -52,7 +52,10 @@ public partial class Bot
 
     private static ITelegramBotClient CreateTelegramBotClient_LOCAL()
     {
-        WTelegram.Helpers.Log = (_, _) => { };
+        WTelegram.Helpers.Log = (level, message) =>
+        {
+            if (level is > 2 and < 6) LogError(message); // warning, error, critical
+        };
 
         DB_LoadFromFile();
 
@@ -76,6 +79,7 @@ public partial class Bot
     // DB
 
     private static SqliteConnection? _con_memory;
+
     private static SqliteConnection GetDbConnection_File()
     {
         return new SqliteConnection($"Data Source={File_DB}");
@@ -107,21 +111,19 @@ public partial class Bot
         con_memo.BackupDatabase(con_file);
     }
 
-    // DB CLEANUP
-
-    public static void StartDBCleanupLoop(TimeSpan interval)
+    public static void StartLoop_DB_Backup(TimeSpan interval)
     {
-        _ = DB_CleanupAndSave_Loop(interval);
+        _ = Loop_DB_Backup(interval);
     }
 
-    private static async Task DB_CleanupAndSave_Loop(TimeSpan interval)
+    private static async Task Loop_DB_Backup(TimeSpan interval)
     {
         while (true)
         {
             await Task.Delay(interval);
             try
             {
-                await DB_CleanupAndSave();
+                await DB_Backup();
                 Log("DB CLEANUP DONE!", color: LogColor.Lime);
             }
             catch (Exception e)
@@ -131,7 +133,7 @@ public partial class Bot
         }
     }
 
-    public static async Task DB_CleanupAndSave(bool exit = false)
+    public static async Task DB_Backup(bool exit = false)
     {
         var   con = GetDbConnection_Memory();
         await con.OpenAsync();

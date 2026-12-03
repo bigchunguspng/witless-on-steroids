@@ -62,22 +62,16 @@ public static class PackManager
 
     // AUTOSAVE (and AUTODROP)
 
-    public static void StartAutoSaveThread(TimeSpan interval)
+    public static void StartLoop_AutoSave(TimeSpan interval)
     {
-        var thread = new Thread(() => AutoSaveLoop(interval))
-        {
-            Name = "AutoSave",
-            IsBackground = true,
-        };
-
-        thread.Start();
+        _ = AutoSaveLoop(interval);
     }
 
-    private static void AutoSaveLoop(TimeSpan interval)
+    private static async Task AutoSaveLoop(TimeSpan interval)
     {
         while (true)
         {
-            Thread.Sleep(interval);
+            await Task.Delay(interval);
             try
             {
                 Bakas_SaveDirty_DropIdle();

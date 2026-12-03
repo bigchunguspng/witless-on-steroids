@@ -58,9 +58,10 @@ public static class App
             Bot.StartListening();
 
         if (Config.TelegramLocalServer)
-            Bot.StartDBCleanupLoop(TimeSpan.FromHours(2));
+            Bot     .StartLoop_DB_Backup(TimeSpan.FromHours(2));
 
-        PackManager.StartAutoSaveThread(TimeSpan.FromMinutes(2));
+        ChatActivity.StartLoop_Save     (TimeSpan.FromHours(4));
+        PackManager .StartLoop_AutoSave (TimeSpan.FromMinutes(2));
 
         Console.CancelKeyPress              += (_, _) => SaveAndExit();
         AppDomain.CurrentDomain.ProcessExit += (_, _) => SaveAndExit();
@@ -79,7 +80,7 @@ public static class App
         Bot.SaveLastRun();
 
         if (Config.TelegramLocalServer)
-            Bot.DB_CleanupAndSave(exit: true).Wait();
+            Bot.DB_Backup(exit: true).Wait();
 
         if (LoggedIntoReddit) Reddit.SaveExcluded();
     }

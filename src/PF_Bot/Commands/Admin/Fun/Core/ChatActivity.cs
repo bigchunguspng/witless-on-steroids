@@ -49,6 +49,27 @@ public static class ChatActivity
         }
     }
 
+    public static void StartLoop_Save(TimeSpan interval)
+    {
+        _ = Loop_Save(interval);
+    }
+
+    private static async Task Loop_Save(TimeSpan interval)
+    {
+        while (true)
+        {
+            await Task.Delay(interval);
+            try
+            {
+                Save();
+            }
+            catch (Exception e)
+            {
+                LogError($"SAVE CHAT ACTIVITY FAIL | {e.GetErrorMessage()}");
+            }
+        }
+    }
+
     [MethodImpl(MethodImplOptions.Synchronized)]
     public static void Save()
     {

@@ -135,9 +135,8 @@ public partial class Bot
     {
         var   con = GetDbConnection_Memory();
         await con.OpenAsync();
-        await con.ExecuteAsync("DELETE FROM WTB_Chats");
-        await con.ExecuteAsync("DELETE FROM WTB_Users");
-        await con.ExecuteAsync("VACUUM");
+        // await con.ExecuteAsync("DELETE FROM WTB_Chats");
+        // await con.ExecuteAsync("DELETE FROM WTB_Users");
 
         DB_SaveToFile();
 

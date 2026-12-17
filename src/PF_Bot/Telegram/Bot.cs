@@ -70,10 +70,12 @@ public partial class Bot
             RetryCount = 5,
         };
 
-        return new WTelegramBotClient(options)
+        var client = new WTelegramBotClient(options)
         {
             Timeout = TimeSpan.FromMinutes(10),
         };
+        client.Client.MaxAutoReconnects = int.MaxValue;
+        return client;
     }
 
     // DB

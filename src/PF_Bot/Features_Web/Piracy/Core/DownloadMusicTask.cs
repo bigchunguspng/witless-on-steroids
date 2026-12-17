@@ -16,7 +16,7 @@ public class DownloadMusicTask(string id, bool youTube, CommandContext context)
     private const string _YT_list  = "https://www.youtube.com/playlist?list=";
 
     private static readonly Regex
-        _rgx_name  = new(@"(?:NA - )?(?:([\S\s]+) - )?([\S\s]+)? xd\.mp3", RegexOptions.Compiled),
+        _rgx_name  = new(@"(?:NA - )?(?:([\S\s]+) [-–—] )?([\S\s]+)? xd\.mp3", RegexOptions.Compiled),
         _rgx_thumb = new(".jpg$|.png$|.webp$", RegexOptions.Compiled);
 
     public required string? PlaylistID;
@@ -30,6 +30,7 @@ public class DownloadMusicTask(string id, bool youTube, CommandContext context)
     public required bool ExtractThumb;      // extract thumbnail from video (default: using YouTube one)
     public required bool RemoveBrackets;
     public required bool Uploader;          // artist is uploader
+    public required bool Inversion;         // title - artist
     public required bool CropSquare;        // crop thumbnail to a square
 
     public string? Artist;
@@ -114,8 +115,8 @@ public class DownloadMusicTask(string id, bool youTube, CommandContext context)
 
         // META INFORMATION
         var meta = _rgx_name.Match(Path.GetFileName(audioFile));
-        Artist ??= meta.GroupOrNull(1);
-        Title  ??= meta.GroupOrNull(2);
+        Artist ??= meta.GroupOrNull(Inversion ? 2 : 1);
+        Title  ??= meta.GroupOrNull(Inversion ? 1 : 2);
 
         if (NameOnly) Artist = null;
         if (RemoveBrackets) Title = Title?.RemoveTextInBrackets();

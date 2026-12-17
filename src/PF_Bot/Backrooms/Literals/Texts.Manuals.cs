@@ -442,12 +442,10 @@ public static partial class Texts
 
         Или пишешь <code>/song</code> в ответ на сообщение со ссылкой, которую ты, к примеру, нашёл через @vid.
 
-        <b>Кроме того:</b>
+        Автор, название и обложка идут в комплекте. Хотя, если хочешь, можешь в конце указать своих автора и название, или просто название, например:
 
-        Если хочешь, можешь в конце указать автора и название, или просто название, например:
-
-        <blockquote>/song https://youtu.be/fB6elql_EdM Eminem - My Name Is</blockquote>
-        <blockquote>/song https://youtu.be/fB6elql_EdM Eminem's Name Is</blockquote>
+        <blockquote>/song https://youtu.be/fB6elql_EdM Eminem - My Name Is
+        /song https://youtu.be/fB6elql_EdM Eminem's Name Is</blockquote>
 
         Также можешь найти 🔍 в интернете крутой арт 🌇 на обложку и отправить его вместе с командой, или ответить командой на него.
 
@@ -457,6 +455,7 @@ public static partial class Texts
         <code>n</code> - сохранит музыку в формате <i>"Название.mp3"</i>
         <code>p</code> - поставит на обложку 1-ю секунду самого видео
         <code>c</code> - уберёт (текст) в [скобках] из названия трека
+        <code>i</code> - поменяет местами название и исполнителя
         <code>u</code> - укажет автора видео в качестве исполнителя
         <code>s</code> - обрежет обложку до квадрата
         <code>число</code> - скачает элемент из плэйлиста по его номеру

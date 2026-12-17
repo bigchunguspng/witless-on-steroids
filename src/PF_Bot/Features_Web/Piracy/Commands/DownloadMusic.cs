@@ -48,6 +48,7 @@ public class DownloadMusic : CommandHandlerAsync
                 NameOnly       = Options.Contains('n'),
                 RemoveBrackets = Options.Contains('c'),
                 Uploader       = Options.Contains('u'),
+                Inversion      = Options.Contains('i'),
                 CropSquare     = Options.Contains('s'),
                 ExtractThumb   = Options.Contains('p') && cover is null,
                 Cover  = cover,

@@ -72,16 +72,17 @@ public class DownloadMusic : CommandHandlerAsync
 
     private string? GetArgsWithURL()
     {
-        var urlMatchThis = _rgx_url.MatchOrNull(Args);
+        var args = Args ?? Context.Text;
+        var urlMatchThis = _rgx_url.MatchOrNull(args);
         if (urlMatchThis is { Success: true })
-            return Args;
+            return args;
 
         var reply = Message.ReplyToMessage?.GetTextOrCaption();
         var urlMatchReply = _rgx_url.MatchOrNull(reply);
         if (urlMatchReply is { Success: true })
-            return Args is null ? urlMatchReply.Value : $"{urlMatchReply.Value} {Args}";
+            return args is null ? urlMatchReply.Value : $"{urlMatchReply.Value} {args}";
 
-        return Args;
+        return args;
     }
 
     private string? GetPhotoFileID(Message? message) => message?.Photo is { } p ? p[^1].FileId : null;

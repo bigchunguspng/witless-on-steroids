@@ -17,7 +17,7 @@ public partial class Bot
 
     public void SendMessage(MessageOrigin origin, string text, bool preview = false)
     {
-        var task = Client.SendMessage
+        var task = Client_Public.SendMessage
         (
             origin.Chat, text, ParseMode.Html,
             replyParameters: origin.Thread,
@@ -28,7 +28,7 @@ public partial class Bot
 
     public void SendMessage(MessageOrigin origin, string text, InlineKeyboardMarkup? inline, bool preview = false)
     {
-        var task = Client.SendMessage
+        var task = Client_Public.SendMessage
         (
             origin.Chat, text, ParseMode.Html,
             replyParameters: origin.Thread,
@@ -87,13 +87,13 @@ public partial class Bot
 
     public void EditMessage(long chat, int id, string text)
     {
-        var task = Client.EditMessageText(chat, id, text, ParseMode.Html);
+        var task = Client_Public.EditMessageText(chat, id, text, ParseMode.Html);
         TrySend(chat, task, "message", "edit");
     }
 
     public void EditMessage(long chat, int id, string text, InlineKeyboardMarkup? keyboard, bool preview = false)
     {
-        var task = Client.EditMessageText
+        var task = Client_Public.EditMessageText
         (
             chat, id, text, ParseMode.Html,
             replyMarkup: keyboard,

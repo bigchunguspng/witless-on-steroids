@@ -19,6 +19,8 @@ public partial class Bot
 
     public static async Task<Bot> Create(IMessageRouter rM, ICallbackRouter rC)
     {
+        Volatile.Write(ref _reconnecting, 0);
+
         Router_Message  = rM;
         Router_Callback = rC;
 
@@ -52,12 +54,7 @@ public partial class Bot
 
     private static ITelegramBotClient CreateTelegramBotClient_LOCAL()
     {
-        WTelegram.Helpers.Log = (level, message) =>
-        {
-            if (level is > 2 and < 6) LogError(message); // warning, error, critical
-        };
-
-        DB_LoadFromFile();
+        InitLocalServer();
 
         var options = new WTelegramBotClientOptions
         (
@@ -70,13 +67,40 @@ public partial class Bot
             RetryCount = 5,
         };
 
-        var client = new WTelegramBotClient(options)
+        return new WTelegramBotClient(options)
         {
             Timeout = TimeSpan.FromMinutes(10),
         };
-        client.Client.MaxAutoReconnects = int.MaxValue;
-        return client;
     }
+
+    private static int _local_initialized;
+    private static int _reconnecting;
+
+    private static void InitLocalServer()
+    {
+        if (Interlocked.Exchange(ref _local_initialized, 1) == 1) return;
+
+        WTelegram.Helpers.Log = (level, message) =>
+        {
+            if (level is > 2 and < 6) // warning, error, critical
+            {
+                LogError(message);
+                if (message.StartsWith("SocketException TimedOut"))
+                {
+                    if (Interlocked.Exchange(ref _reconnecting, 1) == 1) return;
+
+                    Print("Перезагрузка…", ConsoleColor.Yellow);
+                    Thread.Sleep(TimeSpan.FromSeconds(30));
+
+                    RestartRequested?.Invoke();
+                }
+            }
+        };
+
+        DB_LoadFromFile();
+    }
+
+    public static event Action? RestartRequested;
 
     // DB
 

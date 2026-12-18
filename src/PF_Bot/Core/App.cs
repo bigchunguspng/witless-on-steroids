@@ -33,10 +33,14 @@ public static class App
     private static readonly Lazy<TCB_Scans_Client>       TCB_Lazy = new();
     public  static               TCB_Scans_Client TCB => TCB_Lazy.Value;
 
-    public static bool LoggedIntoReddit => Reddit_Lazy.IsValueCreated;
+    public  static bool LoggedIntoReddit => Reddit_Lazy.IsValueCreated;
+
+    private static string? _args;
 
     public static async Task Run(string? args)
     {
+        _args = args;
+
         Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
 
         Config.ReadFromFile();
@@ -45,17 +49,10 @@ public static class App
         EmojiTool.Directory_EmojiPNGs = Dir_Emoji;
         YtDlp.File_Cookies = File_Cookies;
 
-        Bot = await Bot.Create
-        (
-            args == null ? new  MessageRouter_Default(Registry. CommandHandlers) : new  MessageRouter_Skip(),
-            args == null ? new CallbackRouter_Default(Registry.CallbackHandlers) : new CallbackRouter_Skip()
-        );
-
         ClearTempFiles();
 
-        var tg_HandleUpdates = args != "!";
-        if (tg_HandleUpdates)
-            Bot.StartListening();
+        Bot.RestartRequested += () => _ = StartBot();
+        await StartBot();
 
         if (Config.TelegramLocalServer)
             Bot     .StartLoop_DB_Backup(TimeSpan.FromHours(2));
@@ -67,6 +64,19 @@ public static class App
         AppDomain.CurrentDomain.ProcessExit += (_, _) => SaveAndExit();
 
         AdminConsole.Start();
+    }
+
+    private static async Task StartBot()
+    {
+        Bot = await Bot.Create
+        (
+            _args == null ? new  MessageRouter_Default(Registry. CommandHandlers) : new  MessageRouter_Skip(),
+            _args == null ? new CallbackRouter_Default(Registry.CallbackHandlers) : new CallbackRouter_Skip()
+        );
+
+        var tg_HandleUpdates = _args != "!";
+        if (tg_HandleUpdates)
+            Bot.StartListening();
     }
 
     private static void SaveAndExit()

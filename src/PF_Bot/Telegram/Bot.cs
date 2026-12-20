@@ -3,6 +3,7 @@ using Microsoft.Data.Sqlite;
 using PF_Bot.Core;
 using PF_Bot.Routing.Callbacks;
 using PF_Bot.Routing.Messages;
+using PF_Tools.ProcessRunning;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 
@@ -19,8 +20,6 @@ public partial class Bot
 
     public static async Task<Bot> Create(IMessageRouter rM, ICallbackRouter rC)
     {
-        Volatile.Write(ref _reconnecting, 0);
-
         Router_Message  = rM;
         Router_Callback = rC;
 
@@ -54,7 +53,9 @@ public partial class Bot
 
     private static ITelegramBotClient CreateTelegramBotClient_LOCAL()
     {
-        InitLocalServer();
+        WTelegram.Helpers.Log = LocalServerLogger;
+
+        DB_LoadFromFile();
 
         var options = new WTelegramBotClientOptions
         (
@@ -73,34 +74,30 @@ public partial class Bot
         };
     }
 
-    private static int _local_initialized;
-    private static int _reconnecting;
-
-    private static void InitLocalServer()
+    private static void LocalServerLogger(int level, string message)
     {
-        if (Interlocked.Exchange(ref _local_initialized, 1) == 1) return;
+        if (level is < 3 or > 5) return; // ..., warning, error, critical, .
 
-        WTelegram.Helpers.Log = (level, message) =>
+        LogError(message);
+
+        if (message.StartsWith("SocketException"))
         {
-            if (level is > 2 and < 6) // warning, error, critical
+            Print("Перезагрузка…", ConsoleColor.Yellow);
+            Thread.Sleep(TimeSpan.FromSeconds(30));
+
+            var files = Directory.GetFiles(".", "reboot*");
+            if (files.Length > 0)
             {
-                LogError(message);
-                if (message.StartsWith("SocketException TimedOut"))
-                {
-                    if (Interlocked.Exchange(ref _reconnecting, 1) == 1) return;
+                var process = ProcessStarter.InitProcess(files[0], "", listen: false);
+                process.StartInfo.UseShellExecute = true;
+                process.Start();
 
-                    Print("Перезагрузка…", ConsoleColor.Yellow);
-                    Thread.Sleep(TimeSpan.FromSeconds(30));
-
-                    RestartRequested?.Invoke();
-                }
+                Environment.Exit(8);
             }
-        };
-
-        DB_LoadFromFile();
+            else
+                Print("NO REBOOT SCRIPT FOUND!", ConsoleColor.Red);
+        }
     }
-
-    public static event Action? RestartRequested;
 
     // DB
 

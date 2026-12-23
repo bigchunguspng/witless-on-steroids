@@ -1,6 +1,7 @@
 using PF_Bot.Core;
 using PF_Bot.Features_Aux.Settings.Core;
 using PF_Bot.Features_Main.Text.Core;
+using PF_Tools.FFMpeg;
 using PF_Tools.ProcessRunning;
 using Telegram.Bot.Types;
 
@@ -155,19 +156,63 @@ public abstract class CommandHandler
             Output.Add(output);
         else
         {
-            using var stream = File.OpenRead(output);
-            var file = InputFile.FromStream(stream, name);
-            switch (type)
+            var meta = type is MediaType.Video or MediaType.Anime
+                ? GetVideoMetadata(output)
+                : null;
+
+            try
             {
-                case MediaType.Photo: Bot.SendPhoto     (Origin, file); break;
-                case MediaType.Stick: Bot.SendSticker   (Origin, file); break;
-                case MediaType.Audio: Bot.SendAudio     (Origin, file); break;
-                case MediaType.Anime: Bot.SendAnimation (Origin, file); break;
-                case MediaType.Video: Bot.SendAnimation (Origin, file); break;
-                case MediaType.Round: Bot.SendVideoNote (Origin, file); break;
-                case MediaType.Voice: Bot.SendVoice     (Origin, file); break;
-                case MediaType.Other: Bot.SendDocument  (Origin, file); break;
+                using var stream = File.OpenRead(output);
+                var file = InputFile.FromStream(stream, name);
+                switch (type)
+                {
+                    case MediaType.Photo: Bot.SendPhoto     (Origin, file); break;
+                    case MediaType.Stick: Bot.SendSticker   (Origin, file); break;
+                    case MediaType.Audio: Bot.SendAudio     (Origin, file); break;
+                    case MediaType.Anime: Bot.SendAnimation (Origin, file, meta); break;
+                    case MediaType.Video: Bot.SendAnimation (Origin, file, meta); break;
+                    case MediaType.Round: Bot.SendVideoNote (Origin, file); break;
+                    case MediaType.Voice: Bot.SendVoice     (Origin, file); break;
+                    case MediaType.Other: Bot.SendDocument  (Origin, file); break;
+                }
             }
+            finally
+            {
+                meta?.Stream.Dispose();
+            }
+        }
+    }
+
+    private static VideoMetadata? GetVideoMetadata(FilePath output)
+    {
+        // 10MB+ videos are sent w/o metadata
+
+        if (output.FileSizeInBytes < 10 * 1024 * 1024) return null;
+
+        try
+        {
+            LogDebug("GENERATING METADATA...");
+
+            var thumb = Dir_Temp
+                .EnsureDirectoryExist()
+                .Combine($"{output.FileNameWithoutExtension}-thumb-{Desert.GetSand()}.jpg");
+
+            var options = FFMpeg.OutputOptions()
+                .VF(@"select=eq(n\,0),scale=320:320:force_original_aspect_ratio=decrease")
+                .Options("-frames:v 1 -q:v 5");
+            FFMpeg.Command(output, thumb, options).FFMpeg_Run().Wait();
+
+            var stream = File.OpenRead(thumb);
+            var file   = InputFile.FromStream(stream);
+
+            var video = FFProbe.Analyze(output).Result.GetPrimaryVideoStream();
+            LogDebug("DONE!");
+            return new VideoMetadata(stream, file, video?.Width, video?.Height, (int?)video?.Duration);
+        }
+        catch (Exception e)
+        {
+            LogError($"CAN'T GENERATE METADATA | {e.GetErrorMessage()}");
+            return null;
         }
     }
 

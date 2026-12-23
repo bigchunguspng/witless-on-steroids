@@ -120,14 +120,23 @@ public partial class Bot
 
     // SEND MEDIA
 
-    public void SendPhoto     (MessageOrigin og, InputFile file) => TrySend(og.Chat, Client.SendPhoto     (og.Chat, file, replyParameters: og.Thread), "photo");
-    public void SendVideo     (MessageOrigin og, InputFile file) => TrySend(og.Chat, Client.SendVideo     (og.Chat, file, replyParameters: og.Thread), "video");
-    public void SendVoice     (MessageOrigin og, InputFile file) => TrySend(og.Chat, Client.SendVoice     (og.Chat, file, replyParameters: og.Thread), "voice");
-    public void SendVideoNote (MessageOrigin og, InputFile file) => TrySend(og.Chat, Client.SendVideoNote (og.Chat, file, replyParameters: og.Thread), "videonote");
-    public void SendAnimation (MessageOrigin og, InputFile file) => TrySend(og.Chat, Client.SendAnimation (og.Chat, file, replyParameters: og.Thread), "animation");
-    public void SendDocument  (MessageOrigin og, InputFile file) => TrySend(og.Chat, Client.SendDocument  (og.Chat, file, replyParameters: og.Thread), "document");
-    public void SendSticker   (MessageOrigin og, InputFile file) => TrySend(og.Chat, Client.SendSticker   (og.Chat, file, replyParameters: og.Thread), "sticker");
-    public void SendSticker   (MessageOrigin og, string id) => TrySend(og.Chat, Client_Public.SendSticker (og.Chat, InputFile.FromFileId(id), replyParameters: og.Thread), "sticker");
+    public void SendPhoto     (MessageOrigin og, InputFile file)
+        => TrySend(og.Chat, Client.SendPhoto     (og.Chat, file, replyParameters: og.Thread), "photo");
+    public void SendVideo     (MessageOrigin og, InputFile file)
+        => TrySend(og.Chat, Client.SendVideo     (og.Chat, file, replyParameters: og.Thread), "video");
+    public void SendVoice     (MessageOrigin og, InputFile file)
+        => TrySend(og.Chat, Client.SendVoice     (og.Chat, file, replyParameters: og.Thread), "voice");
+    public void SendVideoNote (MessageOrigin og, InputFile file)
+        => TrySend(og.Chat, Client.SendVideoNote (og.Chat, file, replyParameters: og.Thread), "videonote");
+    public void SendAnimation (MessageOrigin og, InputFile file, VideoMetadata? meta = null)
+        => TrySend(og.Chat, Client.SendAnimation (og.Chat, file, replyParameters: og.Thread,
+            thumbnail: meta?.Thumb, width: meta?.Width, height: meta?.Height, duration: meta?.Duration), "animation");
+    public void SendDocument  (MessageOrigin og, InputFile file)
+        => TrySend(og.Chat, Client.SendDocument  (og.Chat, file, replyParameters: og.Thread), "document");
+    public void SendSticker   (MessageOrigin og, InputFile file)
+        => TrySend(og.Chat, Client.SendSticker   (og.Chat, file, replyParameters: og.Thread), "sticker");
+    public void SendSticker   (MessageOrigin og, string id)
+        => TrySend(og.Chat, Client_Public.SendSticker (og.Chat, InputFile.FromFileId(id), replyParameters: og.Thread), "sticker");
 
     public void SendAudio(MessageOrigin og, InputFile audio, string? art = null)
     {
@@ -191,3 +200,5 @@ public partial class Bot
 
     private static LinkPreviewOptions GetPreviewOptions(bool showPreview) => new() { IsDisabled = !showPreview };
 }
+
+public record VideoMetadata(FileStream Stream, InputFile? Thumb, int? Width, int? Height, int? Duration);
